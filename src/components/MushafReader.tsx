@@ -31,7 +31,7 @@ export function MushafReader({
   }, [arabic]);
 
   return (
-    <section className="reader-panel" aria-label="Mushaf reader">
+    <section className="reader-panel" data-surah={surahNum} aria-label="Mushaf reader">
       <div className="surah-banner">
         <h2>{arabic.name}</h2>
         <p>
@@ -41,7 +41,7 @@ export function MushafReader({
 
       {viewMode === "mushaf" ? (
         pages.map(([pageNumber, ayahs]) => (
-          <article className="mushaf-page" key={pageNumber}>
+          <article className="mushaf-page" data-page={`— ${pageNumber} —`} key={pageNumber}>
             <header className="page-meta">
               <span>Page {pageNumber}</span>
               <span>Juz {ayahs[0].juz}</span>
