@@ -144,7 +144,7 @@ export default function App() {
       <header className="hero">
         <div>
           <span className="badge">Quran Track · BuildGood · Dec 7–13, 2026</span>
-          <h1>Mushaf &amp; Tafsir Studio</h1>
+          <h1>MushafAndTafsir Studios</h1>
           <p className="subtitle">
             Building a Connected Quran Community — page-accurate Uthmani Mushaf paired with
             verse-linked tafsir and shareable halqah links.
