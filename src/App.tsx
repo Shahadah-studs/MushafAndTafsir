@@ -10,6 +10,7 @@ import {
 import { MushafReader } from "./components/MushafReader";
 import { TRANSLATIONS, Toolbar, type ViewMode } from "./components/Toolbar";
 import { loadBookmarks, readPositiveParam, saveBookmarks } from "./utils/bookmarks";
+import { Voiceruns } from "./components/Voiceruns";
 
 const RECITERS = [
   { id: "ar.alafasy", label: "Mishary Alafasy" },
@@ -267,6 +268,23 @@ export default function App() {
                 onEnded={handleAudioEnded}
                 style={{ width: "100%", marginTop: "10px" }}
               />
+            <Voiceruns
+  onNextAyah={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
+  onPrevAyah={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
+  onPlayVerse={() => setPlayMode("verse")}
+  onPlaySurah={() => {
+    setSelectedAyahNum(1);
+    setPlayMode("surah");
+  }}
+  onStop={stopAudio}
+  onBookmark={toggleBookmark}
+  onJumpSurah={(n) => {
+    stopAudio();
+    setSurahNum(n);
+    setSelectedAyahNum(1);
+  }}
+/>
+
             </section>
 
             {activeArabic && (
