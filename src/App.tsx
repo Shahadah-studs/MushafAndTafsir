@@ -144,14 +144,14 @@ export default function App() {
       <header className="hero">
         <div>
           <span className="badge">Quran Track · BuildGood · Dec 7–13, 2026</span>
-          <h1>MushafAndTafsir Studios</h1>
+          <h1>MushafAndTafsir Studio</h1>
           <p className="subtitle">
             Building a Connected Quran Community — page-accurate Uthmani Mushaf paired with
-            verse-linked tafsir and shareable halqah links.
+            verse-linked tafsir and shareable halaqah links.
           </p>
         </div>
         <div className="hero-links">
-          <a href="https://quran.com/hackathon" target="_blank" rel="noreferrer">
+          <a href="https://quran.com/devs" target="_blank" rel="noreferrer">
             Quran.com Hackathons
           </a>
           <a href="https://alquran.cloud/api" target="_blank" rel="noreferrer">
