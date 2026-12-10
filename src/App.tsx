@@ -200,6 +200,21 @@ export default function App() {
                 </h3>
               </div>
               <div className="tafsir-actions">
+                <button
+  type="button"
+  disabled={selectedAyahNum <= 1}
+  onClick={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
+>
+  Prev ayah
+</button>
+<button
+  type="button"
+  disabled={selectedAyahNum >= totalAyahs}
+  onClick={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
+>
+  Next ayah
+</button>
+
                 <button type="button" onClick={toggleBookmark}>
                   {isBookmarked ? "Saved" : "Save"}
                 </button>
