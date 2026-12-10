@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type EditionMeta,
-  type SurahEditionData,
+  type SurahBundle,
   type SurahSummary,
   fetchSurahBundle,
   fetchSurahs,
@@ -11,6 +11,12 @@ import { MushafReader } from "./components/MushafReader";
 import { TRANSLATIONS, Toolbar, type ViewMode } from "./components/Toolbar";
 import { loadBookmarks, readPositiveParam, saveBookmarks } from "./utils/bookmarks";
 
+const RECITERS = [
+  { id: "ar.alafasy", label: "Mishary Alafasy" },
+  { id: "ar.husary", label: "Mahmoud Khalil Al-Husary" },
+  { id: "ar.minshawi", label: "Mohamed Siddiq El-Minshawi" },
+];
+
 export default function App() {
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
   const [tafsirs, setTafsirs] = useState<EditionMeta[]>([]);
@@ -18,12 +24,15 @@ export default function App() {
   const [selectedAyahNum, setSelectedAyahNum] = useState(() => readPositiveParam("ayah", 1));
   const [translationId, setTranslationId] = useState(TRANSLATIONS[0].id);
   const [tafsirId, setTafsirId] = useState("");
+  const [reciterId, setReciterId] = useState(RECITERS[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>("mushaf");
-  const [bundle, setBundle] = useState<[SurahEditionData, SurahEditionData, SurahEditionData] | null>(null);
+  const [bundle, setBundle] = useState<SurahBundle | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
+  const [playMode, setPlayMode] = useState<"idle" | "verse" | "surah">("idle");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,7 +65,7 @@ export default function App() {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    fetchSurahBundle(surahNum, translationId, tafsirId, controller.signal)
+    fetchSurahBundle(surahNum, translationId, tafsirId, reciterId, controller.signal)
       .then((data) => {
         setBundle(data);
         setSelectedAyahNum((prev) => (prev <= data[0].ayahs.length ? prev : 1));
@@ -68,7 +77,7 @@ export default function App() {
       })
       .finally(() => setLoading(false));
     return () => controller.abort();
-  }, [surahNum, translationId, tafsirId]);
+  }, [surahNum, translationId, tafsirId, reciterId]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -82,6 +91,16 @@ export default function App() {
   const activeTranslation = bundle?.[1].ayahs[activeIndex];
   const activeTafsir = bundle?.[2].ayahs[activeIndex];
   const activeTafsirMeta = bundle?.[2].edition;
+  const activeAudioUrl = bundle?.[3].ayahs[activeIndex]?.audio ?? "";
+  const totalAyahs = bundle?.[0].ayahs.length ?? 0;
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || playMode === "idle" || !activeAudioUrl) return;
+    audio.load();
+    audio.play().catch(() => setPlayMode("idle"));
+  }, [playMode, activeAudioUrl, selectedAyahNum]);
+
   const bookmarkKey = `${surahNum}:${selectedAyahNum}`;
   const isBookmarked = bookmarks.includes(bookmarkKey);
 
@@ -91,6 +110,23 @@ export default function App() {
       : [bookmarkKey, ...bookmarks];
     setBookmarks(next);
     saveBookmarks(next);
+  }
+
+  function stopAudio() {
+    setPlayMode("idle");
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }
+
+  function handleAudioEnded() {
+    if (playMode === "surah" && selectedAyahNum < totalAyahs) {
+      setSelectedAyahNum((prev) => prev + 1);
+      return;
+    }
+    setPlayMode("idle");
   }
 
   async function copyStudyLink() {
@@ -115,10 +151,10 @@ export default function App() {
           </p>
         </div>
         <div className="hero-links">
-          <a href="https://quran.com" target="_blank" rel="noreferrer">
+          <a href="https://quran.com/hackathon" target="_blank" rel="noreferrer">
             Quran.com Hackathons
           </a>
-          <a href="https://alquran.cloud" target="_blank" rel="noreferrer">
+          <a href="https://alquran.cloud/api" target="_blank" rel="noreferrer">
             Al Quran Cloud API
           </a>
         </div>
@@ -132,6 +168,7 @@ export default function App() {
         tafsirId={tafsirId}
         viewMode={viewMode}
         onSurahChange={(nextSurah) => {
+          stopAudio();
           setSurahNum(nextSurah);
           setSelectedAyahNum(1);
         }}
@@ -172,6 +209,51 @@ export default function App() {
               </div>
             </div>
 
+            <section className="note-block" aria-label="Audio recitation">
+              <h4>Recitation</h4>
+              <div className="chips">
+                <select
+                  aria-label="Reciter"
+                  value={reciterId}
+                  onChange={(e) => {
+                    stopAudio();
+                    setReciterId(e.target.value);
+                  }}
+                >
+                  {RECITERS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="chip" onClick={() => setPlayMode("verse")}>
+                  Play verse
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    setSelectedAyahNum(1);
+                    setPlayMode("surah");
+                  }}
+                >
+                  Play full surah
+                </button>
+                {playMode !== "idle" && (
+                  <button type="button" className="chip" onClick={stopAudio}>
+                    Stop
+                  </button>
+                )}
+              </div>
+              <audio
+                ref={audioRef}
+                controls
+                src={activeAudioUrl}
+                onEnded={handleAudioEnded}
+                style={{ width: "100%", marginTop: "10px" }}
+              />
+            </section>
+
             {activeArabic && (
               <p className="arabic-focus" dir="rtl" lang="ar">
                 {activeArabic.text}
@@ -188,7 +270,13 @@ export default function App() {
             {activeTafsir && (
               <section className="note-block">
                 <h4>Tafsir · {activeTafsirMeta?.englishName}</h4>
-                <p className="tafsir-text">{activeTafsir.text}</p>
+                <p
+                  className="tafsir-text"
+                  dir={activeTafsirMeta?.language === "ar" ? "rtl" : "ltr"}
+                  lang={activeTafsirMeta?.language || "en"}
+                >
+                  {activeTafsir.text}
+                </p>
               </section>
             )}
 
@@ -204,6 +292,7 @@ export default function App() {
                         type="button"
                         className="chip"
                         onClick={() => {
+                          stopAudio();
                           setSurahNum(s);
                           setSelectedAyahNum(a);
                         }}
