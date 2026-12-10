@@ -23,6 +23,7 @@ export interface Ayah {
   number: number;
   numberInSurah: number;
   text: string;
+  audio?: string;
   juz: number;
   page: number;
   hizbQuarter: number;
@@ -37,6 +38,13 @@ export interface SurahEditionData {
   edition: EditionMeta;
   ayahs: Ayah[];
 }
+
+export type SurahBundle = [
+  SurahEditionData,
+  SurahEditionData,
+  SurahEditionData,
+  SurahEditionData,
+];
 
 interface ApiEnvelope<T> {
   code: number;
@@ -68,13 +76,11 @@ export function fetchSurahBundle(
   surahNumber: number,
   translationId: string,
   tafsirId: string,
+  reciterId = "ar.alafasy",
   signal?: AbortSignal,
-): Promise<[SurahEditionData, SurahEditionData, SurahEditionData]> {
-  const editions = ["quran-uthmani", translationId, tafsirId]
+): Promise<SurahBundle> {
+  const editions = ["quran-uthmani", translationId, tafsirId, reciterId]
     .map(encodeURIComponent)
     .join(",");
-  return getJson<[SurahEditionData, SurahEditionData, SurahEditionData]>(
-    `/surah/${surahNumber}/editions/${editions}`,
-    signal,
-  );
+  return getJson<SurahBundle>(`/surah/${surahNumber}/editions/${editions}`, signal);
 }
