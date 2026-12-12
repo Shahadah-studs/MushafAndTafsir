@@ -278,7 +278,7 @@ export default function App() {
             {activeUser.name} · {readCount}/6,236 ayahs ({((readCount / 6236) * 100).toFixed(1)}%)
             {fromCache ? " · Offline Ready" : ""}
           </span>
-          <h1>Mushaf &amp; Tafsir Studio</h1>
+          <h1>MushafAndTafsir</h1>
           <p className="subtitle">
             {activeUser.goal} — IndexedDB offline Mushaf, verse-linked tafsir, and personal
             reflection cards.
@@ -288,7 +288,7 @@ export default function App() {
           <button type="button" className="chip" onClick={handleSwitchUser}>
             Switch Profile
           </button>
-          <a href="https://alquran.cloud" target="_blank" rel="noreferrer">
+          <a href="https://alquran.cloud/api" target="_blank" rel="noreferrer">
             Al Quran Cloud API
           </a>
         </div>
