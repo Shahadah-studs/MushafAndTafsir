@@ -12,14 +12,17 @@ interface MushafReaderProps {
   onSelectAyah: (ayahNum: number) => void;
 }
 
-const BISMILLAH_PREFIX = /^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/;
+const BISMILLAH_ANY_MARKS =
+  /^[\uFEFF\s]*ب[\u064B-\u065F\u0670]*س[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*\s+[اٱ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ه[\u064B-\u065F\u0670]*\s+[اٱ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670\u0640]*ن[\u064B-\u065F\u0670]*\s+[اٱ][\u064B-\u065F\u0670]*ل[\u064B-\u065F\u0670]*ر[\u064B-\u065F\u0670]*ح[\u064B-\u065F\u0670]*ي[\u064B-\u065F\u0670]*م[\u064B-\u065F\u0670]*\s*/;
 
 function formatAyahText(text: string, surahNum: number, ayahNum: number): string {
+  const cleaned = text.replace(/^\uFEFF/, "");
   if (surahNum !== 1 && surahNum !== 9 && ayahNum === 1) {
-    return text.replace(BISMILLAH_PREFIX, "");
+    return cleaned.replace(BISMILLAH_ANY_MARKS, "");
   }
-  return text;
+  return cleaned;
 }
+
 export function MushafReader({
   arabic,
   translation,
@@ -46,6 +49,7 @@ export function MushafReader({
     }
     return Array.from(grouped.entries());
   }, [arabic]);
+
   return (
     <section className="reader-panel" data-surah={surahNum} aria-label="Mushaf reader">
       <div className="surah-banner">
