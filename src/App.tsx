@@ -37,10 +37,6 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [playMode, setPlayMode] = useState<"idle" | "verse" | "surah">("idle");
-   const [tafsirLang, setTafsirLang] = useState<"ar" | "en">("ar");
-  const [translatedTafsir, setTranslatedTafsir] = useState<string | null>(null);
-  const [translating, setTranslating] = useState(false);
-
   const audioRef = useRef<HTMLAudioElement | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -101,52 +97,6 @@ export default function App() {
   const activeTafsirMeta = bundle?.[2].edition;
   const activeAudioUrl = bundle?.[3].ayahs[activeIndex]?.audio ?? "";
   const totalAyahs = bundle?.[0].ayahs.length ?? 0;
-   useEffect(() => {
-    if (tafsirLang === "ar" || !activeTafsir?.text) {
-      setTranslatedTafsir(null);
-      setTranslating(false);
-      return;
-    }
-
-    const cacheKey = `tafsir.en.${tafsirId}.${surahNum}:${selectedAyahNum}`;
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-      setTranslatedTafsir(cached);
-      return;
-    }
-
-    const controller = new AbortController();
-    setTranslating(true);
-
-    const url = `https://googleapis.com{encodeURIComponent(
-      activeTafsir.text,
-    )}`;
-
-    fetch(url, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data: unknown) => {
-        const sentences = Array.isArray(data) && Array.isArray(data[0]) ? data[0] : [];
-        const joined = sentences
-          .map((seg: unknown) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
-          .join("")
-          .trim();
-
-        if (!joined) throw new Error("Empty response");
-        localStorage.setItem(cacheKey, joined);
-        setTranslatedTafsir(joined);
-      })
-      .catch((err: unknown) => {
-        if ((err as { name?: string }).name !== "AbortError") {
-          setTranslatedTafsir("Translation temporarily unavailable. Switch back to AR.");
-        }
-      })
-      .finally(() => setTranslating(false));
-
-    return () => controller.abort();
-  }, [tafsirLang, activeTafsir?.text, tafsirId, surahNum, selectedAyahNum]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -350,28 +300,16 @@ export default function App() {
                 <p>{activeTranslation.text}</p>
               </section>
             )}
+
             {activeTafsir && (
               <section className="note-block">
-                <div className="tafsir-header" style={{ marginBottom: "8px" }}>
-                  <h4 style={{ margin: 0 }}>Tafsir · {activeTafsirMeta?.englishName}</h4>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => setTafsirLang((prev) => (prev === "ar" ? "en" : "ar"))}
-                  >
-                    {tafsirLang === "ar" ? "EN" : "AR"}
-                  </button>
-                </div>
+                <h4>Tafsir · {activeTafsirMeta?.englishName}</h4>
                 <p
                   className="tafsir-text"
-                  dir={tafsirLang === "en" ? "ltr" : "rtl"}
-                  lang={tafsirLang}
+                  dir={activeTafsirMeta?.language === "ar" ? "rtl" : "ltr"}
+                  lang={activeTafsirMeta?.language || "en"}
                 >
-                  {tafsirLang === "en"
-                    ? translating
-                      ? "Translating tafsir to English…"
-                      : translatedTafsir || activeTafsir.text
-                    : activeTafsir.text}
+                  {activeTafsir.text}
                 </p>
               </section>
             )}
