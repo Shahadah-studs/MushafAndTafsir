@@ -15,11 +15,11 @@
 
   <svg width="420" height="28" viewBox="0 0 420 28" fill="none" xmlns="http://w3.org" role="img" aria-label="Stack: TypeScript, React, Vite, GitHub Pages">
     <rect x="0.5" y="0.5" width="96" height="27" rx="6" fill="#E4EFE9" stroke="#14533C"/>
-    <text x="48.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">TypeScript</text>
+    <text x="48.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">TypeScript,</text>
     <rect x="106.5" y="0.5" width="76" height="27" rx="6" fill="#E4EFE9" stroke="#14533C"/>
-    <text x="144.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">React 19</text>
+    <text x="144.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">React 19,</text>
     <rect x="192.5" y="0.5" width="68" height="27" rx="6" fill="#E4EFE9" stroke="#14533C"/>
-    <text x="226.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">Vite 6</text>
+    <text x="226.5" y="18" text-anchor="middle" fill="#14533C" font-family="Inter, sans-serif" font-size="11" font-weight="600">Vite 6,</text>
     <rect x="270.5" y="0.5" width="149" height="27" rx="6" fill="#FCF8EC" stroke="#B58D3D"/>
     <text x="345" y="18" text-anchor="middle" fill="#1B2421" font-family="Inter, sans-serif" font-size="11" font-weight="600">Static GitHub Pages</text>
   </svg>
