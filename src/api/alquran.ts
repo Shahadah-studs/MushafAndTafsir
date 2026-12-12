@@ -1,5 +1,5 @@
 const API_BASE = "https://api.alquran.cloud/v1";
-const QURAN_COM_BASE = "https://api.quran.com/v4";
+const TAFSIR_CDN_BASE = "https://jsdelivr.net";
 
 export interface SurahSummary {
   number: number;
@@ -53,11 +53,11 @@ interface ApiEnvelope<T> {
   data: T;
 }
 
-const ENGLISH_TAFSIRS: Array<{ meta: EditionMeta; resourceId: number }> = [
+const ENGLISH_TAFSIRS: Array<{ meta: EditionMeta; slug: string }> = [
   {
-    resourceId: 169,
+    slug: "en-tafisr-ibn-kathir",
     meta: {
-      identifier: "qcom.169",
+      identifier: "cdn.ibn-kathir",
       language: "en",
       name: "Tafsir Ibn Kathir (Abridged)",
       englishName: "Tafsir Ibn Kathir (Abridged)",
@@ -67,9 +67,21 @@ const ENGLISH_TAFSIRS: Array<{ meta: EditionMeta; resourceId: number }> = [
     },
   },
   {
-    resourceId: 168,
+    slug: "en-tafsir-al-mukhtasar",
     meta: {
-      identifier: "qcom.168",
+      identifier: "cdn.mukhtasar",
+      language: "en",
+      name: "English Al-Mukhtasar",
+      englishName: "Al-Mukhtasar in Interpreting the Noble Quran",
+      format: "text",
+      type: "tafsir",
+      direction: "ltr",
+    },
+  },
+  {
+    slug: "en-tafsir-maarif-ul-quran",
+    meta: {
+      identifier: "cdn.maarif",
       language: "en",
       name: "Ma'arif al-Qur'an",
       englishName: "Ma'arif al-Qur'an (Mufti Muhammad Shafi)",
@@ -79,9 +91,21 @@ const ENGLISH_TAFSIRS: Array<{ meta: EditionMeta; resourceId: number }> = [
     },
   },
   {
-    resourceId: 817,
+    slug: "en-al-jalalayn",
     meta: {
-      identifier: "qcom.817",
+      identifier: "cdn.jalalayn",
+      language: "en",
+      name: "Tafsir Al-Jalalayn",
+      englishName: "Tafsir Al-Jalalayn",
+      format: "text",
+      type: "tafsir",
+      direction: "ltr",
+    },
+  },
+  {
+    slug: "en-tazkirul-quran",
+    meta: {
+      identifier: "cdn.tazkirul",
       language: "en",
       name: "Tazkirul Quran",
       englishName: "Tazkirul Quran (Maulana Wahiduddin Khan)",
@@ -104,30 +128,31 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   return payload.data;
 }
 
-function stripHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, "text/html");
+function cleanText(raw: string): string {
+  if (!raw.includes("<")) return raw.trim();
+  const doc = new DOMParser().parseFromString(raw, "text/html");
   return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-async function fetchQuranComTafsir(
+async function fetchCdnTafsir(
   surahNumber: number,
-  resourceId: number,
+  slug: string,
   meta: EditionMeta,
   template: SurahEditionData,
   signal?: AbortSignal,
 ): Promise<SurahEditionData> {
-  const url = `${QURAN_COM_BASE}/tafsirs/${resourceId}/by_chapter/${surahNumber}?per_page=300`;
+  const url = `${TAFSIR_CDN_BASE}/${slug}/${surahNumber}.json`;
   const res = await fetch(url, { signal });
   if (!res.ok) {
-    throw new Error(`English tafsir request failed (${res.status})`);
+    throw new Error(`English tafsir failed (${res.status}) for ${slug}`);
   }
   const json = (await res.json()) as {
-    tafsirs?: Array<{ verse_key: string; text: string }>;
+    ayahs?: Array<{ ayah: number; text: string }>;
   };
 
-  const byVerse = new Map<string, string>();
-  for (const item of json.tafsirs ?? []) {
-    byVerse.set(item.verse_key, stripHtml(item.text));
+  const byAyah = new Map<number, string>();
+  for (const item of json.ayahs ?? []) {
+    byAyah.set(item.ayah, cleanText(item.text));
   }
 
   return {
@@ -136,7 +161,7 @@ async function fetchQuranComTafsir(
     ayahs: template.ayahs.map((ayah) => ({
       ...ayah,
       text:
-        byVerse.get(`${surahNumber}:${ayah.numberInSurah}`) ||
+        byAyah.get(ayah.numberInSurah) ||
         "Tafsir commentary for this verse is grouped with an adjacent ayah in this edition.",
     })),
   };
@@ -168,9 +193,9 @@ export async function fetchSurahBundle(
       [SurahEditionData, SurahEditionData, SurahEditionData]
     >(`/surah/${surahNumber}/editions/${editions}`, signal);
 
-    const tafsir = await fetchQuranComTafsir(
+    const tafsir = await fetchCdnTafsir(
       surahNumber,
-      englishEntry.resourceId,
+      englishEntry.slug,
       englishEntry.meta,
       arabic,
       signal,
