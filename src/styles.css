@@ -165,6 +165,8 @@ select {
   overscroll-behavior: contain;
 }
 
+.mobile-fab-row,
+.drawer-quick-tabs,
 .mobile-burger-btn,
 .drawer-backdrop {
   display: none;
@@ -392,11 +394,16 @@ select {
     padding: 16px 14px 14px;
   }
 
-  .mobile-burger-btn {
+  .mobile-fab-row {
     position: fixed;
     right: 16px;
     bottom: 16px;
     z-index: 60;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mobile-burger-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -423,15 +430,23 @@ select {
     background: rgba(27, 36, 33, 0.45);
   }
 
+  .drawer-quick-tabs {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
   .tafsir-panel {
     display: none;
     position: fixed;
     left: 12px;
     right: 12px;
+    top: 12px;
     bottom: 72px;
-    top: auto;
     z-index: 50;
-    max-height: 76vh;
+    max-height: none;
     overflow-y: auto;
     box-shadow: 0 18px 40px rgba(27, 36, 33, 0.28);
   }
