@@ -9,14 +9,16 @@ import {
 } from "./api/alquran";
 import { MushafReader } from "./components/MushafReader";
 import { TRANSLATIONS, Toolbar, type ViewMode } from "./components/Toolbar";
-import { loadBookmarks, readPositiveParam, saveBookmarks } from "./utils/bookmarks";
 import { Voiceruns } from "./components/Voiceruns";
+import { loadBookmarks, readPositiveParam, saveBookmarks } from "./utils/bookmarks";
 
 const RECITERS = [
   { id: "ar.alafasy", label: "Mishary Alafasy" },
   { id: "ar.husary", label: "Mahmoud Khalil Al-Husary" },
   { id: "ar.minshawi", label: "Mohamed Siddiq El-Minshawi" },
 ];
+
+const BISMILLAH_PREFIX = /^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/;
 
 export default function App() {
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
@@ -34,7 +36,6 @@ export default function App() {
   const [bookmarks, setBookmarks] = useState<string[]>(loadBookmarks);
   const [playMode, setPlayMode] = useState<"idle" | "verse" | "surah">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([fetchSurahs(controller.signal), fetchTafsirEditions(controller.signal)])
@@ -101,7 +102,6 @@ export default function App() {
     audio.load();
     audio.play().catch(() => setPlayMode("idle"));
   }, [playMode, activeAudioUrl, selectedAyahNum]);
-
   const bookmarkKey = `${surahNum}:${selectedAyahNum}`;
   const isBookmarked = bookmarks.includes(bookmarkKey);
 
@@ -145,17 +145,17 @@ export default function App() {
       <header className="hero">
         <div>
           <span className="badge">Quran Track · BuildGood · Dec 7–13, 2026</span>
-          <h1>MushafAndTafsir Studio</h1>
+          <h1>Mushaf &amp; Tafsir Studio</h1>
           <p className="subtitle">
             Building a Connected Quran Community — page-accurate Uthmani Mushaf paired with
-            verse-linked tafsir and shareable halaqah links.
+            verse-linked tafsir and shareable halqah links.
           </p>
         </div>
         <div className="hero-links">
-          <a href="https://quran.com/devs" target="_blank" rel="noreferrer">
+          <a href="https://quran.com" target="_blank" rel="noreferrer">
             Quran.com Hackathons
           </a>
-          <a href="https://alquran.cloud/api" target="_blank" rel="noreferrer">
+          <a href="https://alquran.cloud" target="_blank" rel="noreferrer">
             Al Quran Cloud API
           </a>
         </div>
@@ -191,7 +191,6 @@ export default function App() {
             viewMode={viewMode}
             onSelectAyah={setSelectedAyahNum}
           />
-
           <aside className="tafsir-panel" aria-label="Tafsir panel">
             <div className="tafsir-header">
               <div>
@@ -202,20 +201,19 @@ export default function App() {
               </div>
               <div className="tafsir-actions">
                 <button
-  type="button"
-  disabled={selectedAyahNum <= 1}
-  onClick={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
->
-  Prev ayah
-</button>
-<button
-  type="button"
-  disabled={selectedAyahNum >= totalAyahs}
-  onClick={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
->
-  Next ayah
-</button>
-
+                  type="button"
+                  disabled={selectedAyahNum <= 1}
+                  onClick={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
+                >
+                  Prev ayah
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedAyahNum >= totalAyahs}
+                  onClick={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
+                >
+                  Next ayah
+                </button>
                 <button type="button" onClick={toggleBookmark}>
                   {isBookmarked ? "Saved" : "Save"}
                 </button>
@@ -268,28 +266,29 @@ export default function App() {
                 onEnded={handleAudioEnded}
                 style={{ width: "100%", marginTop: "10px" }}
               />
-            <Voiceruns
-  onNextAyah={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
-  onPrevAyah={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
-  onPlayVerse={() => setPlayMode("verse")}
-  onPlaySurah={() => {
-    setSelectedAyahNum(1);
-    setPlayMode("surah");
-  }}
-  onStop={stopAudio}
-  onBookmark={toggleBookmark}
-  onJumpSurah={(n) => {
-    stopAudio();
-    setSurahNum(n);
-    setSelectedAyahNum(1);
-  }}
-/>
-
+              <Voiceruns
+                onNextAyah={() => setSelectedAyahNum((prev) => Math.min(totalAyahs, prev + 1))}
+                onPrevAyah={() => setSelectedAyahNum((prev) => Math.max(1, prev - 1))}
+                onPlayVerse={() => setPlayMode("verse")}
+                onPlaySurah={() => {
+                  setSelectedAyahNum(1);
+                  setPlayMode("surah");
+                }}
+                onStop={stopAudio}
+                onBookmark={toggleBookmark}
+                onJumpSurah={(n) => {
+                  stopAudio();
+                  setSurahNum(n);
+                  setSelectedAyahNum(1);
+                }}
+              />
             </section>
 
             {activeArabic && (
               <p className="arabic-focus" dir="rtl" lang="ar">
-                {activeArabic.text}
+                {surahNum !== 1 && surahNum !== 9 && activeArabic.numberInSurah === 1
+                  ? activeArabic.text.replace(BISMILLAH_PREFIX, "")
+                  : activeArabic.text}
               </p>
             )}
 
