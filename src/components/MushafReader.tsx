@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Ayah, SurahEditionData } from "../api/alquran";
 import { toArabicDigits } from "../utils/bookmarks";
 import type { ViewMode } from "./Toolbar";
@@ -12,6 +12,14 @@ interface MushafReaderProps {
   onSelectAyah: (ayahNum: number) => void;
 }
 
+const BISMILLAH_PREFIX = /^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/;
+
+function formatAyahText(text: string, surahNum: number, ayahNum: number): string {
+  if (surahNum !== 1 && surahNum !== 9 && ayahNum === 1) {
+    return text.replace(BISMILLAH_PREFIX, "");
+  }
+  return text;
+}
 export function MushafReader({
   arabic,
   translation,
@@ -20,6 +28,15 @@ export function MushafReader({
   viewMode,
   onSelectAyah,
 }: MushafReaderProps) {
+  const activeElRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    activeElRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }, [selectedAyahNum, surahNum, viewMode]);
+
   const pages = useMemo(() => {
     const grouped = new Map<number, Ayah[]>();
     for (const ayah of arabic.ayahs) {
@@ -29,7 +46,6 @@ export function MushafReader({
     }
     return Array.from(grouped.entries());
   }, [arabic]);
-
   return (
     <section className="reader-panel" data-surah={surahNum} aria-label="Mushaf reader">
       <div className="surah-banner">
@@ -49,14 +65,18 @@ export function MushafReader({
             <p className="mushaf-flow" dir="rtl" lang="ar">
               {ayahs.map((ayah) => {
                 const selected = ayah.numberInSurah === selectedAyahNum;
+                const displayText = formatAyahText(ayah.text, surahNum, ayah.numberInSurah);
                 return (
                   <button
                     key={ayah.number}
+                    ref={(el) => {
+                      if (selected) activeElRef.current = el;
+                    }}
                     type="button"
                     className={`ayah-inline ${selected ? "selected" : ""}`}
                     onClick={() => onSelectAyah(ayah.numberInSurah)}
                   >
-                    {ayah.text}{" "}
+                    {displayText}{" "}
                     <span className="ayah-ornament">﴿{toArabicDigits(ayah.numberInSurah)}﴾</span>{" "}
                   </button>
                 );
@@ -68,9 +88,13 @@ export function MushafReader({
         <div className="study-list">
           {arabic.ayahs.map((ayah, idx) => {
             const selected = ayah.numberInSurah === selectedAyahNum;
+            const displayText = formatAyahText(ayah.text, surahNum, ayah.numberInSurah);
             return (
               <article
                 key={ayah.number}
+                ref={(el) => {
+                  if (selected) activeElRef.current = el;
+                }}
                 className={`study-card ${selected ? "selected" : ""}`}
                 onClick={() => onSelectAyah(ayah.numberInSurah)}
               >
@@ -83,7 +107,7 @@ export function MushafReader({
                   </span>
                 </div>
                 <p className="arabic-line" dir="rtl" lang="ar">
-                  {ayah.text}
+                  {displayText}
                 </p>
                 <p className="translation-line">{translation.ayahs[idx]?.text}</p>
               </article>
