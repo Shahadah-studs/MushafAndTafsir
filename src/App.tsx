@@ -11,6 +11,7 @@ import { AuthScreen } from "./AuthScreen";
 import { MushafReader } from "./components/MushafReader";
 import { TRANSLATIONS, Toolbar, type ViewMode } from "./components/Toolbar";
 import { Voiceruns } from "./components/Voiceruns";
+import { NavDrawer } from "./components/NavDrawer";
 import {
   type LocalProfile,
   type SavedStudyCard,
@@ -324,7 +325,8 @@ export default function App() {
             viewMode={viewMode}
             onSelectAyah={setSelectedAyahNum}
           />
-          <aside className="tafsir-panel" aria-label="Tafsir panel">
+          <NavDrawer title={`${bundle[0].englishName} (${surahNum}:${selectedAyahNum})`}>
+
             <div className="tafsir-header">
               <div>
                 <span className="eyebrow">Selected Ayah</span>
@@ -515,7 +517,8 @@ export default function App() {
                 </div>
               </section>
             )}
-          </aside>
+         </NavDrawer>
+
         </main>
       )}
     </div>
