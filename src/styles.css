@@ -151,6 +151,13 @@ select {
 
 .reader-panel,
 .tafsir-panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+.tafsir-panel {
   position: sticky;
   top: 16px;
   max-height: calc(100vh - 32px);
@@ -162,7 +169,6 @@ select {
 .drawer-backdrop {
   display: none;
 }
-
 
 .surah-banner {
   text-align: center;
@@ -199,7 +205,6 @@ select {
   background: linear-gradient(90deg, #f3ead5 0%, #fcf8ec 8%, #fcf8ec 92%, #f3ead5 100%);
   box-shadow: 0 8px 22px rgba(27, 36, 33, 0.06);
 }
-
 .mushaf-page:first-of-type::before {
   content: "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
   display: block;
@@ -369,6 +374,15 @@ select {
   color: #b42318;
 }
 
+.giscus-card {
+  max-width: 1240px;
+  margin: 0 auto 48px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
 @media (max-width: 900px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -426,4 +440,3 @@ select {
     display: block;
   }
 }
-
