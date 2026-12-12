@@ -151,16 +151,18 @@ select {
 
 .reader-panel,
 .tafsir-panel {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  padding: 20px;
-}
-
-.tafsir-panel {
   position: sticky;
   top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
+
+.mobile-burger-btn,
+.drawer-backdrop {
+  display: none;
+}
+
 
 .surah-banner {
   text-align: center;
@@ -372,11 +374,56 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .tafsir-panel {
-    position: static;
-  }
-
   .mushaf-page {
     padding: 16px 14px 14px;
   }
+
+  .mobile-burger-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(27, 36, 33, 0.24);
+    cursor: pointer;
+  }
+
+  .burger-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(27, 36, 33, 0.45);
+  }
+
+  .tafsir-panel {
+    display: none;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 72px;
+    top: auto;
+    z-index: 50;
+    max-height: 76vh;
+    overflow-y: auto;
+    box-shadow: 0 18px 40px rgba(27, 36, 33, 0.28);
+  }
+
+  .tafsir-panel.drawer-open {
+    display: block;
+  }
 }
+
