@@ -101,7 +101,7 @@ export default function App() {
   const activeTafsirMeta = bundle?.[2].edition;
   const activeAudioUrl = bundle?.[3].ayahs[activeIndex]?.audio ?? "";
   const totalAyahs = bundle?.[0].ayahs.length ?? 0;
-  useEffect(() => {
+   useEffect(() => {
     if (tafsirLang === "ar" || !activeTafsir?.text) {
       setTranslatedTafsir(null);
       setTranslating(false);
@@ -117,22 +117,24 @@ export default function App() {
 
     const controller = new AbortController();
     setTranslating(true);
-    const chunks = activeTafsir.text.match(/.{1,450}(\s|$)/g) || [activeTafsir.text];
 
-    Promise.all(
-      chunks.map(async (chunk) => {
-        const url = `https://translated.net{encodeURIComponent(
-          chunk.trim(),
-        )}&langpair=ar|en`;
-        const res = await fetch(url, { signal: controller.signal });
-        const data = (await res.json()) as {
-          responseData?: { translatedText?: string };
-        };
-        return data.responseData?.translatedText || chunk;
-      }),
-    )
-      .then((parts) => {
-        const joined = parts.join(" ");
+    const url = `https://googleapis.com{encodeURIComponent(
+      activeTafsir.text,
+    )}`;
+
+    fetch(url, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data: unknown) => {
+        const sentences = Array.isArray(data) && Array.isArray(data[0]) ? data[0] : [];
+        const joined = sentences
+          .map((seg: unknown) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+          .join("")
+          .trim();
+
+        if (!joined) throw new Error("Empty response");
         localStorage.setItem(cacheKey, joined);
         setTranslatedTafsir(joined);
       })
