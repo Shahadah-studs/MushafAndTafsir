@@ -39,7 +39,7 @@ export function AuthScreen({
       <header className="hero">
         <div>
           <span className="badge">Quran Track · BuildGood · Local IndexedDB</span>
-          <h1>Mushaf &amp; Tafsir Studio</h1>
+          <h1>MushafAndTafsir</h1>
           <p className="subtitle">
             Create an offline local profile to keep your personal reflection notes, saved
             ayahs, and Khatmah progress private on this device.
